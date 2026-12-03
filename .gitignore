@@ -1,2 +1,17 @@
-   transactions.db
-   *.exe
+# Исполняемые файлы Go
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Файлы базы данных (чтобы не сливать личные данные в интернет!)
+*.db
+*.sqlite
+*.sqlite3
+
+# Временные файлы и папки IDE
+.vscode/
+.idea/
+*.swp
+*.swo
