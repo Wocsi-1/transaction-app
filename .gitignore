@@ -14,4 +14,4 @@
 .vscode/
 .idea/
 *.swp
-*.swo
+*.swogit commit -m "feat: initial commit with multi-file structure, middleware, auth and db indexes"

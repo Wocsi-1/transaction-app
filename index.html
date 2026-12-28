@@ -4,214 +4,484 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Трекер Расходов</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
-        body { font-family: Arial, sans-serif; max-width: 800px; margin: 30px auto; padding: 20px; background-color: #f5f5f5; }
-        h1, h2 { color: #333; text-align: center; }
-        .form-box, .filter-box { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 20px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
-        .form-box input, .filter-box input, .filter-box select { padding: 10px; flex: 1; min-width: 120px; border: 1px solid #ddd; border-radius: 4px; }
-        .form-box button, .filter-box button { padding: 10px 20px; background: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
-        .form-box button:hover, .filter-box button:hover { background: #45a049; }
-        
-        .chart-container, .reports-container { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 20px; }
-        .chart-container { max-width: 400px; margin-left: auto; margin-right: auto; }
-        
-        table { width: 100%; border-collapse: collapse; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
-        th { background-color: #4CAF50; color: white; }
-        
-        .edit-btn { background-color: #36A2EB; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 14px; margin-right: 5px; }
-        .edit-btn:hover { background-color: #2680c2; }
-        .delete-btn { background-color: #ff4d4d; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 14px; }
-        .delete-btn:hover { background-color: #cc0000; }
-        
-        .export-btn { padding: 10px 20px; background: #FF9F40; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; text-decoration: none; display: inline-block; }
-        .export-btn:hover { background: #e68a00; }
-
-        /* Стили для карточек отчетов */
-        .report-card {
-            background: #f9f9f9;
-            border-left: 5px solid #4CAF50;
-            padding: 15px;
-            margin-bottom: 15px;
-            border-radius: 4px;
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
-        .report-card h3 { margin-top: 0; color: #333; }
-        .report-card p { margin: 0; white-space: pre-wrap; font-family: monospace; font-size: 14px; color: #555; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 600;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        .btn-danger {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 8px 15px;
+            font-size: 14px;
+        }
+        .btn-secondary {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        th {
+            background: #f8f9fa;
+            color: #667eea;
+            font-weight: 600;
+        }
+        tr:hover {
+            background: #f8f9fa;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .stat-item {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .stat-item h3 {
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+        .stat-item p {
+            font-size: 2em;
+            font-weight: bold;
+        }
+        .filter-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .filter-row input, .filter-row select {
+            flex: 1;
+            min-width: 200px;
+        }
+        .reports-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .report-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        .report-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        .report-card pre {
+            white-space: pre-wrap;
+            font-family: inherit;
+            color: #333;
+        }
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+            font-style: italic;
+        }
     </style>
 </head>
 <body>
-    <h1>💰 Мои Расходы</h1>
+    <div class="container">
+        <h1>💰 Трекер Расходов</h1>
 
-    <div class="form-box">
-        <input type="number" id="amount" placeholder="Сумма" step="0.01">
-        <input type="text" id="category" placeholder="Категория (еда, такси...)">
-        <input type="text" id="description" placeholder="Описание">
-        <button onclick="addTransaction()">➕ Добавить</button>
+        <!-- Форма добавления транзакции -->
+        <div class="card">
+            <h2>➕ Добавить транзакцию</h2>
+            <form id="addForm">
+                <div class="form-group">
+                    <label>Сумма (BYN)</label>
+                    <input type="number" id="amount" step="0.01" required placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label>Категория</label>
+                    <select id="category" required>
+                        <option value="">Выберите категорию</option>
+                        <option value="еда">🍔 Еда</option>
+                        <option value="транспорт">🚗 Транспорт</option>
+                        <option value="развлечения">🎮 Развлечения</option>
+                        <option value="одежда">👕 Одежда</option>
+                        <option value="здоровье">💊 Здоровье</option>
+                        <option value="другое">📦 Другое</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Описание</label>
+                    <input type="text" id="description" required placeholder="Что купили?">
+                </div>
+                <button type="submit">Добавить</button>
+            </form>
+        </div>
+
+        <!-- Фильтры и список транзакций -->
+        <div class="card">
+            <h2>📋 Транзакции</h2>
+            <div class="filter-row">
+                <input type="text" id="searchInput" placeholder="🔍 Поиск по описанию...">
+                <select id="categoryFilter">
+                    <option value="">Все категории</option>
+                    <option value="еда">🍔 Еда</option>
+                    <option value="транспорт">🚗 Транспорт</option>
+                    <option value="развлечения">🎮 Развлечения</option>
+                    <option value="одежда">👕 Одежда</option>
+                    <option value="здоровье">💊 Здоровье</option>
+                    <option value="другое">📦 Другое</option>
+                </select>
+                <button onclick="loadTransactions()">Найти</button>
+                <button onclick="exportCSV()" class="btn-secondary">📥 Экспорт CSV</button>
+            </div>
+            <div id="transactions-container">
+                <div class="loading">Загрузка...</div>
+            </div>
+        </div>
+
+        <!-- Статистика -->
+        <div class="card">
+            <h2>📊 Статистика</h2>
+            <div id="stats-container" class="stats-grid">
+                <div class="loading">Загрузка...</div>
+            </div>
+        </div>
+
+        <!-- Аналитика -->
+        <div class="card">
+            <h2>🤖 AI Аналитика</h2>
+            <button onclick="loadReports()">Получить аналитику</button>
+            <div id="reports-container" class="reports-container"></div>
+        </div>
     </div>
-
-    <div class="filter-box">
-        <select id="filter-category">
-            <option value="">Все категории</option>
-            <option value="еда">Еда</option>
-            <option value="транспорт">Транспорт</option>
-            <option value="развлечения">Развлечения</option>
-            <option value="здоровье">Здоровье</option>
-            <option value="другое">Другое</option>
-        </select>
-        <input type="text" id="filter-search" placeholder="Поиск по описанию...">
-        <button onclick="applyFilters()">🔍 Найти</button>
-        <button onclick="resetFilters()" style="background: #888;">Сбросить</button>
-        <a href="/api/export-csv" class="export-btn">📥 Скачать CSV</a>
-    </div>
-
-    <!-- НОВЫЙ БЛОК: Отчеты -->
-    <div class="reports-container">
-        <h2>📊 Параллельный анализ</h2>
-        <div id="reports-body">Загрузка отчетов...</div>
-    </div>
-
-    <div class="chart-container">
-        <h2>Расходы по категориям</h2>
-        <canvas id="expenseChart"></canvas>
-    </div>
-
-    <table>
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Описание</th>
-                <th>Категория</th>
-                <th>Сумма (BYN)</th>
-                <th>Дата</th>
-                <th>Действия</th>
-            </tr>
-        </thead>
-        <tbody id="transactions-body"></tbody>
-    </table>
 
     <script>
-        let myChart = null;
+        // Токен авторизации (должен совпадать с тем, что в Go-коде)
+        const AUTH_TOKEN = 'Bearer my-secret-token-123';
 
-        async function loadTransactions(category = '', search = '') {
-            let url = '/api/transactions';
-            if (category || search) {
-                url += `?category=${encodeURIComponent(category)}&search=${encodeURIComponent(search)}`;
+        // Функция для создания заголовков с токеном
+        function getAuthHeaders() {
+            return {
+                'Authorization': AUTH_TOKEN
+            };
+        }
+
+        // Загрузка транзакций
+        async function loadTransactions() {
+            const search = document.getElementById('searchInput').value;
+            const category = document.getElementById('categoryFilter').value;
+            
+            let url = '/api/transactions?';
+            if (search) url += `search=${encodeURIComponent(search)}&`;
+            if (category) url += `category=${encodeURIComponent(category)}`;
+
+            try {
+                const res = await fetch(url, {
+                    headers: getAuthHeaders()
+                });
+
+                if (res.status === 401) {
+                    document.getElementById('transactions-container').innerHTML = 
+                        '<div class="loading">❌ Ошибка авторизации! Проверь токен.</div>';
+                    return;
+                }
+
+                const transactions = await res.json();
+                displayTransactions(transactions);
+            } catch (error) {
+                console.error('Ошибка:', error);
+                document.getElementById('transactions-container').innerHTML = 
+                    '<div class="loading">❌ Ошибка загрузки данных</div>';
             }
-            const response = await fetch(url);
-            const transactions = await response.json();
-            const tbody = document.getElementById('transactions-body');
-            tbody.innerHTML = ''; 
+        }
+
+        // Отображение транзакций
+        function displayTransactions(transactions) {
+            const container = document.getElementById('transactions-container');
+            
+            if (transactions.length === 0) {
+                container.innerHTML = '<div class="loading">Транзакции не найдены</div>';
+                return;
+            }
+
+            let html = '<table><thead><tr><th>ID</th><th>Дата</th><th>Описание</th><th>Категория</th><th>Сумма</th><th>Действия</th></tr></thead><tbody>';
             
             transactions.forEach(t => {
-                const row = document.createElement('tr');
-                row.innerHTML = `
-                    <td>${t.ID}</td>
-                    <td>${t.Description}</td>
-                    <td>${t.Category}</td>
-                    <td>${t.Amount.toFixed(2)}</td>
-                    <td>${t.Date}</td>
-                    <td>
-                        <button class="edit-btn" onclick="editTransaction(${t.ID}, ${t.Amount}, '${t.Category.replace(/'/g, "\\'")}', '${t.Description.replace(/'/g, "\\'")}')">✏️</button>
-                        <button class="delete-btn" onclick="deleteTransaction(${t.ID})">🗑</button>
-                    </td>
+                const date = new Date(t.Date).toLocaleDateString('ru-RU');
+                html += `
+                    <tr>
+                        <td>${t.ID}</td>
+                        <td>${date}</td>
+                        <td>${t.Description}</td>
+                        <td>${t.Category}</td>
+                        <td><strong>${t.Amount.toFixed(2)} BYN</strong></td>
+                        <td>
+                            <button class="btn-danger" onclick="deleteTransaction(${t.ID})">🗑️ Удалить</button>
+                        </td>
+                    </tr>
                 `;
-                tbody.appendChild(row);
             });
-            loadChart();
-        }
-
-        // НОВАЯ ФУНКЦИЯ: Загрузка отчетов
-        async function loadReports() {
-            const container = document.getElementById('reports-body');
-            container.innerHTML = '⏳ Анализируем данные...';
             
-            const response = await fetch('/api/analyze');
-            const reports = await response.json();
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        // Добавление транзакции
+        document.getElementById('addForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
             
-            container.innerHTML = '';
-            reports.forEach(report => {
-                const div = document.createElement('div');
-                div.className = 'report-card';
-                // Заменяем переносы строк \n на тег <br>, чтобы HTML их понял
-                div.innerHTML = `<h3>${report.title}</h3><p>${report.text.replace(/\n/g, '<br>')}</p>`;
-                container.appendChild(div);
-            });
-        }
-
-        function applyFilters() {
-            const category = document.getElementById('filter-category').value;
-            const search = document.getElementById('filter-search').value;
-            loadTransactions(category, search);
-        }
-
-        function resetFilters() {
-            document.getElementById('filter-category').value = '';
-            document.getElementById('filter-search').value = '';
-            loadTransactions();
-        }
-
-        async function deleteTransaction(id) {
-            if (!confirm('Точно удалить эту транзакцию?')) return;
-            const response = await fetch(`/api/transactions/${id}`, { method: 'DELETE' });
-            if (response.ok) { loadTransactions(); loadReports(); }
-            else alert('Ошибка при удалении!');
-        }
-
-        async function editTransaction(id, currentAmount, currentCategory, currentDesc) {
-            const newAmount = prompt("Новая сумма:", currentAmount);
-            if (newAmount === null) return;
-            const newCategory = prompt("Новая категория:", currentCategory);
-            if (newCategory === null) return;
-            const newDesc = prompt("Новое описание:", currentDesc);
-            if (newDesc === null) return;
-
-            const response = await fetch(`/api/transactions/${id}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ amount: parseFloat(newAmount), category: newCategory, description: newDesc })
-            });
-            if (response.ok) { loadTransactions(); loadReports(); }
-            else alert('Ошибка при обновлении!');
-        }
-
-        async function loadChart() {
-            const response = await fetch('/api/stats');
-            const stats = await response.json();
-            const labels = stats.map(s => s.category);
-            const data = stats.map(s => s.sum);
-            const ctx = document.getElementById('expenseChart').getContext('2d');
-            if (myChart) myChart.destroy();
-            myChart = new Chart(ctx, {
-                type: 'doughnut',
-                data: {
-                    labels: labels,
-                    datasets: [{ label: 'Сумма (BYN)', data: data, backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40'] }]
-                },
-                options: { responsive: true }
-            });
-        }
-
-        async function addTransaction() {
-            const amount = document.getElementById('amount').value;
+            const amount = parseFloat(document.getElementById('amount').value);
             const category = document.getElementById('category').value;
             const description = document.getElementById('description').value;
-            if (!amount || !category || !description) { alert('Заполни все поля!'); return; }
-            await fetch('/api/add', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ amount: parseFloat(amount), category, description })
-            });
-            document.getElementById('amount').value = '';
-            document.getElementById('category').value = '';
-            document.getElementById('description').value = '';
-            loadTransactions();
-            loadReports(); // Обновляем отчеты после добавления
+
+            try {
+                const res = await fetch('/api/add', {
+                    method: 'POST',
+                    headers: {
+                        ...getAuthHeaders(),
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ amount, category, description })
+                });
+
+                if (res.status === 401) {
+                    alert('❌ Ошибка авторизации!');
+                    return;
+                }
+
+                if (res.ok) {
+                    alert('✅ Транзакция добавлена!');
+                    document.getElementById('addForm').reset();
+                    loadTransactions();
+                    loadStats();
+                }
+            } catch (error) {
+                console.error('Ошибка:', error);
+                alert('❌ Ошибка при добавлении');
+            }
+        });
+
+        // Удаление транзакции
+        async function deleteTransaction(id) {
+            if (!confirm('Удалить эту транзакцию?')) return;
+
+            try {
+                const res = await fetch(`/api/transactions/${id}`, {
+                    method: 'DELETE',
+                    headers: getAuthHeaders()
+                });
+
+                if (res.status === 401) {
+                    alert('❌ Ошибка авторизации!');
+                    return;
+                }
+
+                if (res.ok) {
+                    alert('✅ Удалено!');
+                    loadTransactions();
+                    loadStats();
+                }
+            } catch (error) {
+                console.error('Ошибка:', error);
+                alert('❌ Ошибка при удалении');
+            }
         }
 
-        // Загружаем всё при старте
-        loadTransactions();
-        loadReports(); 
+        // Загрузка статистики
+        async function loadStats() {
+            const search = document.getElementById('searchInput').value;
+            const category = document.getElementById('categoryFilter').value;
+            
+            let url = '/api/stats?';
+            if (search) url += `search=${encodeURIComponent(search)}&`;
+            if (category) url += `category=${encodeURIComponent(category)}`;
+
+            try {
+                const res = await fetch(url, {
+                    headers: getAuthHeaders()
+                });
+
+                if (res.status === 401) {
+                    document.getElementById('stats-container').innerHTML = 
+                        '<div class="loading">❌ Ошибка авторизации!</div>';
+                    return;
+                }
+
+                const stats = await res.json();
+                displayStats(stats);
+            } catch (error) {
+                console.error('Ошибка:', error);
+                document.getElementById('stats-container').innerHTML = 
+                    '<div class="loading">❌ Ошибка загрузки статистики</div>';
+            }
+        }
+
+        // Отображение статистики
+        function displayStats(stats) {
+            const container = document.getElementById('stats-container');
+            
+            if (stats.length === 0) {
+                container.innerHTML = '<div class="loading">Нет данных для статистики</div>';
+                return;
+            }
+
+            let totalSum = 0;
+            let html = '';
+
+            stats.forEach(s => {
+                totalSum += s.Sum;
+                html += `
+                    <div class="stat-item">
+                        <h3>${s.Category}</h3>
+                        <p>${s.Sum.toFixed(2)} BYN</p>
+                    </div>
+                `;
+            });
+
+            html += `
+                <div class="stat-item" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                    <h3>💰 Итого</h3>
+                    <p>${totalSum.toFixed(2)} BYN</p>
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        // Загрузка аналитики
+        async function loadReports() {
+            const container = document.getElementById('reports-container');
+            container.innerHTML = '<div class="loading">🤖 Анализирую данные...</div>';
+
+            try {
+                const res = await fetch('/api/analyze', {
+                    headers: getAuthHeaders()
+                });
+
+                if (res.status === 401) {
+                    container.innerHTML = '<div class="loading">❌ Ошибка авторизации!</div>';
+                    return;
+                }
+
+                const reports = await res.json();
+                displayReports(reports);
+            } catch (error) {
+                console.error('Ошибка:', error);
+                container.innerHTML = '<div class="loading">❌ Ошибка загрузки аналитики</div>';
+            }
+        }
+
+        // Отображение аналитики
+        function displayReports(reports) {
+            const container = document.getElementById('reports-container');
+            
+            if (reports.length === 0) {
+                container.innerHTML = '<div class="loading">Нет данных для анализа</div>';
+                return;
+            }
+
+            let html = '';
+            reports.forEach(r => {
+                html += `
+                    <div class="report-card">
+                        <h3>${r.Title}</h3>
+                        <pre>${r.Text}</pre>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // Экспорт в CSV
+        function exportCSV() {
+            window.location.href = '/api/export-csv';
+        }
+
+        // Загрузка данных при старте
+        window.onload = () => {
+            loadTransactions();
+            loadStats();
+        };
     </script>
 </body>
 </html>
