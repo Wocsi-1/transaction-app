@@ -6,7 +6,7 @@ import (
 	"net/http"
 ) // Тут мы импортируем нужные библеотека
 func main() {
-	initDB()
+	initAllDB()
 
 	mux := http.NewServeMux()
 

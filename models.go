@@ -6,7 +6,7 @@ import (
 )
 
 type Transaction struct {
-	ID          int64
+	ID          int
 	ToAccountID *int64
 	Amount      float64
 	Category    string
