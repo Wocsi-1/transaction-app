@@ -6,12 +6,13 @@ import (
 )
 
 type Transaction struct {
-	ID          int
+	ID          int64
+	ToAccountID *int64
 	Amount      float64
 	Category    string
 	Description string
 	Date        time.Time
-} //Обьявляем структуру Transaction И айди, суммой, категорией, описанием и датой
+}
 
 type Analyzer interface {
 	Name() string
@@ -65,4 +66,88 @@ func (c CategoryAnalyzer) Analyze(t []Transaction) string { // обявляем 
 	}
 	time.Sleep(1 * time.Second) // ждём 1 секунду
 	return result               // отдаём результат
+}
+
+// счёт
+type Account struct {
+	ID       int64
+	UserID   int64
+	Name     string
+	Balance  int64
+	Currency Currence
+	Type     AccountType //потом поменять на AccountType
+}
+
+type AccountType string
+
+const (
+	Cash     AccountType = "cash"
+	BankCard AccountType = "bank_card"
+	Savings  AccountType = "saving"
+	Deposit  AccountType = "deposit"
+)
+
+// транзакции
+/*type Transaction struct {
+	ID            int64
+	UserID        int64
+	FromAccountID *int64
+	ToAccountID   *int64
+	Amount        int64
+	Type          OperationType
+	Category      string
+	Description   string
+	Date          time.Time
+}*/
+
+type OperationType string
+
+const (
+	Expense  OperationType = "expense"
+	Income   OperationType = "income"
+	Transfer OperationType = "transfer"
+)
+
+type Operation interface {
+	Execute() error
+}
+
+// структуры операций
+
+type ExpenseOperation struct {
+}
+
+type IncomeOperation struct {
+}
+
+type TransferOperation struct {
+}
+
+// Валюты
+
+type Currence struct {
+	Code       string
+	Name       string
+	Symbol     string
+	MinorUnits int
+}
+
+type User struct {
+	ID           int64
+	Name         string
+	PasswordHesh string
+}
+
+type CategoryTransaction string
+
+const (
+// ... CategoryTransaction = "..."
+)
+
+//Статистика категории
+
+type CatrgoryStats struct {
+	UserID   int64
+	Category string
+	Amount   int64
 }
