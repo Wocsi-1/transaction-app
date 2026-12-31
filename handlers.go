@@ -36,9 +36,12 @@ func handleTransaction(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var input struct {
-		Amount      float64 `json:"amount"`
-		Category    string  `json:"category"`
-		Description string  `json:"description"`
+		Amount        float64       `json:"amount"`
+		FromAccountID *int64        `json:"from_account_id"`
+		ToAccountID   *int64        `json:"to_account_id"`
+		Type          OperationType `json:"type"`
+		Category      string        `json:"category"`
+		Description   string        `json:"description"`
 	}
 
 	err := json.NewDecoder(r.Body).Decode(&input)
@@ -58,14 +61,14 @@ func handleStats(w http.ResponseWriter, r *http.Request) {
 
 	transactions := getTransactionFromDB(category, search)
 
-	categories := make(map[string]float64)
+	categories := make(map[string]int64)
 	for _, t := range transactions {
 		categories[t.Category] += t.Amount
 	}
 
-	var stats []CategoryStat
+	var stats []CategoryStats
 	for cat, sum := range categories {
-		stats = append(stats, CategoryStat{Category: cat, Sum: sum})
+		stats = append(stats, CategoryStats{Category: cat, Amount: sum})
 	}
 
 	jsonData, err := json.Marshal(stats)
@@ -131,7 +134,7 @@ func handleExportCSV(w http.ResponseWriter, r *http.Request) {
 
 	for _, t := range transactions {
 		record := []string{
-			strconv.Itoa(t.ID),
+			strconv.Itoa(int(t.ID)),
 			t.Description,
 			t.Category,
 			fmt.Sprintf("%.2f", t.Amount),

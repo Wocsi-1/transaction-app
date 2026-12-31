@@ -5,15 +5,6 @@ import (
 	"time"
 )
 
-type Transaction struct {
-	ID          int
-	ToAccountID *int64
-	Amount      float64
-	Category    string
-	Description string
-	Date        time.Time
-}
-
 type Analyzer interface {
 	Name() string
 	Analyze(t []Transaction) string
@@ -54,7 +45,7 @@ func (c CategoryAnalyzer) Name() string { //выводим имя
 }
 
 func (c CategoryAnalyzer) Analyze(t []Transaction) string { // обявляем метод анализа расхода по категориям
-	categories := make(map[string]float64) //обьявляем карту categories
+	categories := make(map[string]int64) //обьявляем карту categories
 
 	for _, trans := range t { //обьявляем цикл по срезу t, где берём просто значения
 		categories[trans.Category] += trans.Amount //слаживаем суммы категорий
@@ -87,18 +78,27 @@ const (
 	Deposit  AccountType = "deposit"
 )
 
-// транзакции
+//Старая структура
 /*type Transaction struct {
+	ID          int
+	Amount      float64
+	Category    string
+	Description string
+	Date        time.Time
+}*/
+
+// транзакции
+type Transaction struct {
 	ID            int64
-	UserID        int64
-	FromAccountID *int64
-	ToAccountID   *int64
+	UserID        int64  //новый
+	FromAccountID *int64 //новый
+	ToAccountID   *int64 //новый
 	Amount        int64
-	Type          OperationType
+	Type          OperationType //новый
 	Category      string
 	Description   string
 	Date          time.Time
-}*/
+}
 
 type OperationType string
 
@@ -146,7 +146,7 @@ const (
 
 //Статистика категории
 
-type CatrgoryStats struct {
+type CategoryStats struct {
 	UserID   int64
 	Category string
 	Amount   int64

@@ -10,68 +10,69 @@ import (
 
 var db *sql.DB
 
-func initAllDB() {
+func initAllDB() (*sql.DB, error) {
 	var err error
 	db, err = sql.Open("sqlite", "transactions.db")
 	if err != nil {
 		panic("Ошибка подключения к БД: " + err.Error())
 	}
-	createTableSQl := `CREATE TABLE IF NOT EXISTS expenses (
+	if err = CreateDBData(db); err != nil {
+		return nil, err
+	}
+
+	fmt.Println("✅ Базы данных подключены и готовы к работе!")
+	return db, err
+}
+
+func CreateDBData(db *sql.DB) error {
+	createTableSQl := `CREATE TABLE IF NOT EXISTS transactions (
+	id INTEGER PRIMARY KEY,
+	from_account_id INTEGER,
+	to_account_id INTEGER,
+	amount INTEGER NOT NULL,
+	type TEXT NOT NULL,
+
+	FOREIGN KEY (from_account_id) REFERENCES accounts(id),
+	FOREIGN KEY (to_account_id) REFERENCES accounts(id)
+	);
+
+	CREATE TABLE IF NOT EXISTS account (
 	id INTEGER PRIMARY KEY AUTOINCREMENT,
-	amount REAL,
-	category TEXT,
-	description TEXT,
-	date TEXT
-	);`
-	_, err = db.Exec(createTableSQl)
-	if err != nil {
-		panic("Ошибка создания таблицы: " + err.Error())
-	}
-
-	_, err = db.Exec(`CREATE INDEX IF NOT EXISTS idx_category ON expenses(category)`)
-	if err != nil {
-		panic("Ошибка создания индекса category: " + err.Error())
-	}
-
-	_, err = db.Exec(`CREATE INDEX IF NOT EXISTS idx_description ON expenses(description)`)
-	if err != nil {
-		panic("Ошибка создания индекса description: " + err.Error())
-	}
-
-	dbAccount, err := sql.Open("sqlite", "account.db")
-	if err != nil {
-		panic("Ошибка подключения к БД: " + err.Error())
-	}
-	createAccountSQl := `CREATE TABLE IF NOT EXISTS account (
-	id INTEGER PRIMARY KEY AUTOINCREMENT,
-	user_id INTEGER NOT NULL,
 	name TEXT,
 	balance REAL,
 	currency TEXT,
 	type TEXT
 	);`
-
-	_, err = dbAccount.Exec(createAccountSQl)
+	_, err := db.Exec(createTableSQl)
 	if err != nil {
-		panic("Ошибка создания таблицы: " + err.Error())
+		panic("Ошибка создания таблиц: " + err.Error())
+	}
+	_, err = db.Exec(`CREATE INDEX IF NOT EXISTS idx_category ON transactions(category)`)
+	if err != nil {
+		panic("Ошибка создания индекса category: " + err.Error())
 	}
 
-	_, err = dbAccount.Exec(`CREATE INDEX IF NOT EXISTS idx_name ON account(name)`)
+	_, err = db.Exec(`CREATE INDEX IF NOT EXISTS idx_description ON transactions(description)`)
+	if err != nil {
+		panic("Ошибка создания индекса description: " + err.Error())
+	}
+
+	_, err = db.Exec(`CREATE INDEX IF NOT EXISTS idx_name ON account(name)`)
 	if err != nil {
 		panic("Ошибка создания индекса name: " + err.Error())
 	}
 
-	_, err = dbAccount.Exec(`CREATE INDEX IF NOT EXISTS idx_currency ON account(currency)`)
+	_, err = db.Exec(`CREATE INDEX IF NOT EXISTS idx_currency ON account(currency)`)
 	if err != nil {
 		panic("Ошибка создания индекса currency: " + err.Error())
 	}
 
-	_, err = dbAccount.Exec(`CREATE INDEX IF NOT EXISTS idx_type ON account(type)`)
+	_, err = db.Exec(`CREATE INDEX IF NOT EXISTS idx_type ON account(type)`)
 	if err != nil {
 		panic("Ошибка создания индекса type: " + err.Error())
 	}
 
-	fmt.Println("✅ Базы данных подключены и готовы к работе!")
+	return err
 }
 
 func addTransactionToDB(amount float64, category string, description string) {

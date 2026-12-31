@@ -6,7 +6,9 @@ import (
 	"net/http"
 ) // Тут мы импортируем нужные библеотека
 func main() {
-	initAllDB()
+	if _, err := initAllDB(); err != nil {
+		fmt.Println("Ошибка подключения: ", error.Error(err))
+	}
 
 	mux := http.NewServeMux()
 
