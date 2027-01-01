@@ -1,6 +1,7 @@
 package main
 
 import (
+	"database/sql"
 	"fmt"
 	"time"
 )
@@ -36,8 +37,8 @@ func (t TopSpenderAnalyzer) Analyze(transactions []Transaction) string { // об
 			maxTran = tran
 		}
 	}
-	time.Sleep(1 * time.Second)                                                                         //делаем задержку в 1 секунду
-	return fmt.Sprintf("💸 %s (%s) — %.2f BYN\n", maxTran.Description, maxTran.Category, maxTran.Amount) //Выводим нашу страку через Sprintf, чтобы это было возможно с нужными данными
+	time.Sleep(1 * time.Second)                                                                                      //делаем задержку в 1 секунду
+	return fmt.Sprintf("💸 %s (%s) — %.2f BYN\n", maxTran.Description, maxTran.Category, float64(maxTran.Amount)/100) //Выводим нашу страку через Sprintf, чтобы это было возможно с нужными данными
 }
 
 func (c CategoryAnalyzer) Name() string { //выводим имя
@@ -53,7 +54,7 @@ func (c CategoryAnalyzer) Analyze(t []Transaction) string { // обявляем 
 
 	result := ""                       // резкльтат это строка
 	for cat, sum := range categories { //цикл где мы берём из карты categories и категорию и значения
-		result += fmt.Sprintf("%s: %.2fBYN\n", cat, sum) //приплючаваяем к результату категории с суммами и их категорями
+		result += fmt.Sprintf("%s: %.2fBYN\n", cat, float64(sum)/100) //приплючаваяем к результату категории с суммами и их категорями
 	}
 	time.Sleep(1 * time.Second) // ждём 1 секунду
 	return result               // отдаём результат
@@ -103,9 +104,9 @@ type Transaction struct {
 type OperationType string
 
 const (
-	Expense  OperationType = "expense"
-	Income   OperationType = "income"
-	Transfer OperationType = "transfer"
+	Expense    OperationType = "expense"
+	Income     OperationType = "income"
+	TransferOP OperationType = "transfer"
 )
 
 type Operation interface {
@@ -150,4 +151,8 @@ type CategoryStats struct {
 	UserID   int64
 	Category string
 	Amount   int64
+}
+
+type TransactionService struct {
+	db *sql.DB
 }

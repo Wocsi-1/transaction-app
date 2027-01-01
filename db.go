@@ -36,7 +36,7 @@ func CreateDBData(db *sql.DB) error {
 	FOREIGN KEY (to_account_id) REFERENCES accounts(id)
 	);
 
-	CREATE TABLE IF NOT EXISTS account (
+	CREATE TABLE IF NOT EXISTS accounts (
 	id INTEGER PRIMARY KEY AUTOINCREMENT,
 	name TEXT,
 	balance REAL,
@@ -47,27 +47,17 @@ func CreateDBData(db *sql.DB) error {
 	if err != nil {
 		panic("Ошибка создания таблиц: " + err.Error())
 	}
-	_, err = db.Exec(`CREATE INDEX IF NOT EXISTS idx_category ON transactions(category)`)
-	if err != nil {
-		panic("Ошибка создания индекса category: " + err.Error())
-	}
-
-	_, err = db.Exec(`CREATE INDEX IF NOT EXISTS idx_description ON transactions(description)`)
-	if err != nil {
-		panic("Ошибка создания индекса description: " + err.Error())
-	}
-
-	_, err = db.Exec(`CREATE INDEX IF NOT EXISTS idx_name ON account(name)`)
+	_, err = db.Exec(`CREATE INDEX IF NOT EXISTS idx_name ON accounts(name)`)
 	if err != nil {
 		panic("Ошибка создания индекса name: " + err.Error())
 	}
 
-	_, err = db.Exec(`CREATE INDEX IF NOT EXISTS idx_currency ON account(currency)`)
+	_, err = db.Exec(`CREATE INDEX IF NOT EXISTS idx_currency ON accounts(currency)`)
 	if err != nil {
 		panic("Ошибка создания индекса currency: " + err.Error())
 	}
 
-	_, err = db.Exec(`CREATE INDEX IF NOT EXISTS idx_type ON account(type)`)
+	_, err = db.Exec(`CREATE INDEX IF NOT EXISTS idx_type ON accounts(type)`)
 	if err != nil {
 		panic("Ошибка создания индекса type: " + err.Error())
 	}

@@ -137,7 +137,7 @@ func handleExportCSV(w http.ResponseWriter, r *http.Request) {
 			strconv.Itoa(int(t.ID)),
 			t.Description,
 			t.Category,
-			fmt.Sprintf("%.2f", t.Amount),
+			fmt.Sprintf("%.2f", float64(t.Amount)/100),
 			t.Date.Format("2006-01-02 15:04:05"),
 		}
 
